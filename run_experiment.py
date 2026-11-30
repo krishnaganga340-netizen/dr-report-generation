@@ -18,7 +18,7 @@ PREDICT_URL = f"{BASE_URL}/predict"
 REPORT_URL = f"{BASE_URL}/generate-reports"
 
 # Find all PNG images
-image_files = sorted(IMAGE_DIR.glob("*.png"))[:1]
+image_files = sorted(IMAGE_DIR.glob("*.png"))
 
 print(f"Found {len(image_files)} test images.")
 
