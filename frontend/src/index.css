@@ -3,26 +3,38 @@
 
 @import "tailwindcss";
 
+/* ========================================
+   GLOBAL BASE STYLES
+======================================== */
+
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #e8edf5;
-  background: #0b1120;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
   margin: 0;
   min-width: 320px;
+  min-height: 100%;
+}
+
+body {
   min-height: 100vh;
 }
 
-button, input {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -33,4 +45,151 @@ button {
 ::selection {
   background: #2dd4bf;
   color: #07131b;
+}
+
+/* ========================================
+   DARK THEME
+======================================== */
+
+body {
+  background: #0b1120;
+  color: #e8edf5;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ========================================
+   LIGHT THEME - MAIN BACKGROUND
+======================================== */
+
+.retina-light {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  min-height: 100vh;
+  color-scheme: light;
+}
+
+/* Page backgrounds */
+
+.retina-light [class*="bg-[#0"],
+.retina-light [class*="bg-[#1"],
+.retina-light [class*="bg-[#2"] {
+  background-color: #ffffff !important;
+}
+
+.retina-light [class*="bg-slate-950"],
+.retina-light [class*="bg-slate-900"],
+.retina-light [class*="bg-slate-800"],
+.retina-light [class*="bg-slate-700"],
+.retina-light [class*="bg-gray-950"],
+.retina-light [class*="bg-gray-900"],
+.retina-light [class*="bg-gray-800"],
+.retina-light [class*="bg-gray-700"] {
+  background-color: #ffffff !important;
+}
+
+/* Secondary backgrounds */
+
+.retina-light [class*="bg-slate-600"],
+.retina-light [class*="bg-gray-600"] {
+  background-color: #e2e8f0 !important;
+}
+
+/* Text colors */
+
+.retina-light [class~="text-white"],
+.retina-light [class~="text-slate-100"],
+.retina-light [class~="text-slate-200"],
+.retina-light [class~="text-slate-300"],
+.retina-light [class~="text-gray-100"],
+.retina-light [class~="text-gray-200"],
+.retina-light [class~="text-gray-300"] {
+  color: #0f172a !important;
+}
+
+.retina-light [class~="text-slate-400"],
+.retina-light [class~="text-slate-500"],
+.retina-light [class~="text-slate-600"],
+.retina-light [class~="text-gray-400"],
+.retina-light [class~="text-gray-500"],
+.retina-light [class~="text-gray-600"] {
+  color: #475569 !important;
+}
+
+/* Borders */
+
+.retina-light [class*="border-slate-"],
+.retina-light [class*="border-gray-"] {
+  border-color: #cbd5e1 !important;
+}
+
+/* Form fields */
+
+.retina-light input,
+.retina-light select,
+.retina-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.retina-light input::placeholder,
+.retina-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.retina-light option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Tables */
+
+.retina-light table {
+  color: #0f172a;
+}
+
+.retina-light th,
+.retina-light td {
+  border-color: #cbd5e1;
+}
+
+/* Scrollbars */
+
+.retina-light {
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* ========================================
+   LIGHT THEME - COMPONENT SURFACES
+======================================== */
+
+.retina-light .bg-white {
+  background-color: #ffffff !important;
+}
+
+.retina-light [class*="shadow"] {
+  --tw-shadow-color: rgb(15 23 42 / 0.08);
+}
+
+/* Keep teal, blue, and colored accent buttons unchanged */
+
+.retina-light [class*="bg-teal-"],
+.retina-light [class*="bg-blue-"],
+.retina-light [class*="bg-emerald-"],
+.retina-light [class*="bg-red-"],
+.retina-light [class*="bg-amber-"] {
+  /* Preserve colored accent backgrounds */
+}
+
+/* Smooth theme transitions */
+
+.retina-light,
+.retina-light * {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
 }

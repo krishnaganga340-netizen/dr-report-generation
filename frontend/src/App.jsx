@@ -7,6 +7,7 @@ import ImageAnalysis from "./pages/ImageAnalysis";
 import ResearchAnalyticsPage from "./pages/ResearchAnalytics";
 import HistoryPage from "./pages/History";
 import ReportAI from "./pages/ReportAI";
+import SettingsPage from "./pages/Settings";
 
 import {
   ChartNoAxesCombined,
@@ -19,12 +20,18 @@ import {
   LayoutDashboard,
   Menu,
   Moon,
-  MoreHorizontal,
   Search,
   Settings,
   ShieldCheck,
   Eye,
   X,
+  Sun,
+  ChevronDown,
+  UserCircle,
+  Pencil,
+  Mail,
+  LogOut,
+  Save,
 } from "lucide-react";
 
 const navigation = [
@@ -36,199 +43,44 @@ const navigation = [
   { name: "Settings", icon: Settings },
 ];
 
-function AIReports({ onReportsGenerated }) {
-  const [grade, setGrade] = useState("2");
-  const [confidence, setConfidence] = useState("54.46");
-  const [loading, setLoading] = useState(false);
-  const [reports, setReports] = useState(null);
-  const [error, setError] = useState("");
-
-  const strategies = [
-    ["zero_shot", "Zero-shot"],
-    ["few_shot", "Few-shot"],
-    ["chain_of_thought", "Chain-of-Thought"],
-    ["template_constrained", "Template-Constrained"],
-    ["safety_constrained", "Safety-Constrained"],
-  ];
-
-  const stages = [
-    "No DR",
-    "Mild",
-    "Moderate",
-    "Severe",
-    "Proliferative",
-  ];
-
-  const generateReports = async () => {
-    setLoading(true);
-    setError("");
-    setReports(null);
-
-    try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/generate-reports",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            grade: Number(grade),
-            stage: stages[Number(grade)],
-            confidence: Number(confidence),
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Report generation failed.");
-      }
-
-      setReports(data.reports);
-
-      onReportsGenerated({
-        prediction: data.prediction,
-        reports: data.reports,
-      });
-    } catch (err) {
-      setError(err.message || "Could not connect to the backend.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm text-teal-400">
-          Gemini-powered generation
-        </p>
-
-        <h2 className="mt-2 text-3xl font-bold text-white">
-          AI Reports
-        </h2>
-
-        <p className="mt-2 text-sm text-slate-400">
-          Generate and compare reports using five prompting strategies.
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-slate-800 bg-[#111c2e] p-6">
-        <h3 className="font-semibold text-white">
-          Prediction details
-        </h3>
-
-        <p className="mt-1 text-xs text-slate-400">
-          Enter the CNN prediction to generate five reports.
-        </p>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <div>
-            <label className="text-sm text-slate-400">
-              DR Grade
-            </label>
-
-            <select
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-700 bg-[#0b1627] p-3 text-white"
-            >
-              {stages.map((stage, index) => (
-                <option key={index} value={index}>
-                  {index} — {stage}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="text-sm text-slate-400">
-              Confidence (%)
-            </label>
-
-            <input
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              value={confidence}
-              onChange={(e) => setConfidence(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-700 bg-[#0b1627] p-3 text-white"
-            />
-          </div>
-
-          <div className="flex items-end">
-            <button
-              onClick={generateReports}
-              disabled={
-                loading ||
-                confidence === "" ||
-                Number(confidence) < 0 ||
-                Number(confidence) > 100
-              }
-              className="w-full rounded-xl bg-teal-400 p-3 font-semibold text-slate-950 transition hover:bg-teal-300 disabled:opacity-50"
-            >
-              {loading ? "Generating reports..." : "Generate 5 Reports"}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-          {error}
-        </div>
-      )}
-
-      {reports && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-white">
-              Generated Reports
-            </h3>
-
-            <span className="text-sm text-teal-300">
-              {Object.keys(reports).length} / 5 generated
-            </span>
-          </div>
-
-          <div className="grid gap-4">
-            {strategies.map(([key, label]) => (
-              <div
-                key={key}
-                className="rounded-2xl border border-slate-800 bg-[#111c2e] p-5"
-              >
-                <h4 className="mb-3 font-semibold text-teal-300">
-                  {label}
-                </h4>
-
-                <p className="whitespace-pre-wrap text-sm leading-7 text-slate-300">
-                  {typeof reports[key] === "string"
-                    ? reports[key]
-                    : reports[key]?.report ||
-                      reports[key]?.text ||
-                      "Report unavailable."}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <p className="text-xs leading-5 text-slate-500">
-        Research and educational prototype only. Generated reports are not
-        medical diagnoses and require review by a qualified eye-care professional.
-      </p>
-    </div>
-  );
-}
+// Searchable workspace pages
+const searchItems = [
+  {
+    name: "Overview",
+    description: "Dashboard and project summary",
+    keywords: "home dashboard summary experiment",
+  },
+  {
+    name: "Image Analysis",
+    description: "Upload and analyze retinal images",
+    keywords: "image retina upload prediction grading CNN",
+  },
+  {
+    name: "AI Reports",
+    description: "Generate clinical reports",
+    keywords: "report clinical AI generation prompt",
+  },
+  {
+    name: "Research Analytics",
+    description: "Explore research findings and performance",
+    keywords: "analytics research data evaluation statistics",
+  },
+  {
+    name: "History",
+    description: "Review previous analyses and reports",
+    keywords: "history previous records results",
+  },
+  {
+    name: "Settings",
+    description: "Manage application preferences",
+    keywords: "settings theme appearance notifications backend",
+  },
+];
 
 function PlaceholderPage({ title, description, icon: Icon }) {
   return (
     <div>
-      <p className="text-sm text-teal-400">
-        RetinaAI workspace
-      </p>
+      <p className="text-sm text-teal-400">RetinaAI workspace</p>
 
       <h2 className="mt-2 text-3xl font-bold text-white">
         {title}
@@ -259,15 +111,108 @@ function PlaceholderPage({ title, description, icon: Icon }) {
 function App() {
   const [active, setActive] = useState("Overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [researchData, setResearchData] = useState(null);
+
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("retinaAI_theme") || "dark";
+  });
+
+  // PROFILE INFORMATION
+  const [profile, setProfile] = useState(() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("retinaAI_profile")) || {
+          name: "Researcher",
+          email: "",
+        }
+      );
+    } catch {
+      return { name: "Researcher", email: "" };
+    }
+  });
+
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [draftProfile, setDraftProfile] = useState(profile);
+
+  // SEARCH STATE
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // THEME FUNCTIONS
+  const handleThemeChange = (newTheme) => {
+    setTheme(newTheme);
+    localStorage.setItem("retinaAI_theme", newTheme);
+  };
+
+  const toggleTheme = () => {
+    handleThemeChange(theme === "dark" ? "light" : "dark");
+  };
+
+  // PROFILE FUNCTIONS
+  const openEditProfile = () => {
+    setDraftProfile({ ...profile });
+    setProfileOpen(false);
+    setEditProfileOpen(true);
+  };
+
+  const saveProfile = (e) => {
+    e.preventDefault();
+
+    const updatedProfile = {
+      name: draftProfile.name.trim() || "Researcher",
+      email: draftProfile.email.trim(),
+    };
+
+    setProfile(updatedProfile);
+
+    localStorage.setItem(
+      "retinaAI_profile",
+      JSON.stringify(updatedProfile)
+    );
+
+    setEditProfileOpen(false);
+  };
+
+  // SEARCH FUNCTIONS
+  const filteredSearchItems = searchItems.filter((item) => {
+    const searchableText = [
+      item.name,
+      item.description,
+      item.keywords,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(searchQuery.trim().toLowerCase());
+  });
+
+  const handleSearchSelect = (pageName) => {
+    setActive(pageName);
+    setSearchQuery("");
+    setSearchOpen(false);
+    setSidebarOpen(false);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Enter" && filteredSearchItems.length > 0) {
+      handleSearchSelect(filteredSearchItems[0].name);
+    }
+
+    if (e.key === "Escape") {
+      setSearchOpen(false);
+    }
+  };
 
   const pageDescriptions = {
     "AI Reports":
       "Generate and compare clinical-style reports using five different prompting strategies.",
+
     "Research Analytics":
       "Explore research findings, analysis and diabetic retinopathy information.",
+
     History:
       "Review previous retinal image analyses and generated reports.",
+
     Settings:
       "Manage application preferences and backend configuration.",
   };
@@ -279,6 +224,7 @@ function App() {
     Settings,
   };
 
+  // PAGE RENDERING
   const renderPage = () => {
     if (active === "Overview") {
       return <Overview setPage={setActive} />;
@@ -288,9 +234,9 @@ function App() {
       return <ImageAnalysis />;
     }
 
-   if (active === "AI Reports") {
-  return <ReportAI />;
-}
+    if (active === "AI Reports") {
+      return <ReportAI />;
+    }
 
     if (active === "Research Analytics") {
       return <ResearchAnalyticsPage />;
@@ -298,6 +244,15 @@ function App() {
 
     if (active === "History") {
       return <HistoryPage />;
+    }
+
+    if (active === "Settings") {
+      return (
+        <SettingsPage
+          theme={theme}
+          onThemeChange={handleThemeChange}
+        />
+      );
     }
 
     return (
@@ -310,8 +265,14 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100">
-
+    <div
+      className={`min-h-screen ${
+        theme === "light"
+          ? "retina-light"
+          : "bg-[#0b1120] text-slate-100"
+      }`}
+    >
+      {/* MOBILE SIDEBAR OVERLAY */}
       {sidebarOpen && (
         <button
           aria-label="Close sidebar"
@@ -322,17 +283,36 @@ function App() {
 
       {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-slate-800 bg-[#0d1728] transition-transform duration-300 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r transition-transform duration-300 ${
+          theme === "light"
+            ? "border-slate-200 bg-white"
+            : "border-slate-800 bg-[#0d1728]"
+        } ${
+          sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
         } lg:translate-x-0`}
       >
-        <div className="flex h-[78px] items-center gap-3 border-b border-slate-800 px-6">
+        {/* LOGO */}
+        <div
+          className={`flex h-[78px] items-center gap-3 border-b px-6 ${
+            theme === "light"
+              ? "border-slate-200"
+              : "border-slate-800"
+          }`}
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-400 text-slate-950">
             <Eye size={23} />
           </div>
 
           <div>
-            <h1 className="text-lg font-bold tracking-wide text-white">
+            <h1
+              className={`text-lg font-bold tracking-wide ${
+                theme === "light"
+                  ? "text-slate-900"
+                  : "text-white"
+              }`}
+            >
               Retina<span className="text-teal-400">AI</span>
             </h1>
 
@@ -349,6 +329,7 @@ function App() {
           </button>
         </div>
 
+        {/* NAVIGATION */}
         <div className="px-4 pt-7">
           <p className="px-3 text-[10px] font-semibold tracking-[0.18em] text-slate-500">
             WORKSPACE
@@ -364,12 +345,13 @@ function App() {
                 }}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
                   active === name
-                    ? "bg-teal-400/10 font-semibold text-teal-300"
-                    : "text-slate-400 hover:bg-slate-800/70 hover:text-white"
+                    ? "bg-teal-400/10 font-semibold text-teal-500"
+                    : theme === "light"
+                      ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      : "text-slate-400 hover:bg-slate-800/70 hover:text-white"
                 }`}
               >
                 <Icon size={18} />
-
                 {name}
 
                 {name === "Image Analysis" && (
@@ -380,35 +362,144 @@ function App() {
           </nav>
         </div>
 
+        {/* SIDEBAR FOOTER */}
         <div className="mt-auto p-4">
-          <div className="rounded-2xl border border-teal-500/15 bg-teal-500/5 p-4">
-            <div className="flex items-center gap-2 text-teal-300">
+          <div
+            className={`rounded-2xl border p-4 ${
+              theme === "light"
+                ? "border-teal-200 bg-teal-50"
+                : "border-teal-500/15 bg-teal-500/5"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-teal-500">
               <ShieldCheck size={17} />
               <span className="text-xs font-semibold">
                 Research Prototype
               </span>
             </div>
 
-            <p className="mt-2 text-xs leading-5 text-slate-400">
+            <p className="mt-2 text-xs leading-5 text-slate-500">
               AI-assisted diabetic retinopathy grading and report generation.
             </p>
           </div>
 
-          <div className="mt-4 flex items-center gap-3 border-t border-slate-800 px-2 pt-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-teal-300">
-              R
-            </div>
+          {/* CLICKABLE PROFILE */}
+          <div
+            className={`relative mt-4 border-t px-1 pt-4 ${
+              theme === "light"
+                ? "border-slate-200"
+                : "border-slate-800"
+            }`}
+          >
+            {profileOpen && (
+              <div
+                className={`absolute bottom-[76px] left-0 z-50 w-full rounded-2xl border p-3 shadow-2xl ${
+                  theme === "light"
+                    ? "border-slate-200 bg-white"
+                    : "border-slate-700 bg-[#172438]"
+                }`}
+              >
+                <div className="flex items-center gap-3 border-b border-slate-700/30 px-2 pb-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-400/10 text-teal-500">
+                    <UserCircle size={23} />
+                  </div>
 
-            <div>
-              <p className="text-sm font-medium text-slate-200">
-                Researcher
-              </p>
-              <p className="text-xs text-slate-500">
-                Project workspace
-              </p>
-            </div>
+                  <div className="min-w-0">
+                    <p
+                      className={`truncate text-sm font-semibold ${
+                        theme === "light"
+                          ? "text-slate-900"
+                          : "text-white"
+                      }`}
+                    >
+                      {profile.name}
+                    </p>
 
-            <MoreHorizontal size={18} className="ml-auto text-slate-500" />
+                    <p className="truncate text-xs text-slate-500">
+                      {profile.email || "Email not added"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-2 py-3">
+                  <p className="text-xs text-slate-500">
+                    Account type
+                  </p>
+
+                  <p
+                    className={`mt-1 text-sm font-medium ${
+                      theme === "light"
+                        ? "text-slate-800"
+                        : "text-slate-200"
+                    }`}
+                  >
+                    Researcher
+                  </p>
+                </div>
+
+                <button
+                  onClick={openEditProfile}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                    theme === "light"
+                      ? "text-slate-700 hover:bg-slate-100"
+                      : "text-slate-300 hover:bg-slate-700/60"
+                  }`}
+                >
+                  <Pencil size={16} />
+                  Edit profile
+                </button>
+
+                <div className="mt-2 border-t border-slate-700/30 pt-2">
+                  <button
+                    type="button"
+                    disabled
+                    title="Available after backend authentication is connected"
+                    className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-500 opacity-60"
+                  >
+                    <LogOut size={16} />
+                    Logout (not connected)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setProfileOpen(!profileOpen)}
+              aria-expanded={profileOpen}
+              className={`flex w-full items-center gap-3 rounded-xl p-2 text-left transition ${
+                theme === "light"
+                  ? "hover:bg-slate-100"
+                  : "hover:bg-slate-800/70"
+              }`}
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-teal-300">
+                {profile.name.charAt(0).toUpperCase()}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`truncate text-sm font-medium ${
+                    theme === "light"
+                      ? "text-slate-800"
+                      : "text-slate-200"
+                  }`}
+                >
+                  {profile.name}
+                </p>
+
+                <p className="text-xs text-slate-500">
+                  Researcher
+                </p>
+              </div>
+
+              <ChevronDown
+                size={17}
+                className={`text-slate-500 transition-transform ${
+                  profileOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
           </div>
         </div>
       </aside>
@@ -417,11 +508,21 @@ function App() {
       <main className="min-h-screen lg:pl-[260px]">
 
         {/* HEADER */}
-        <header className="sticky top-0 z-20 flex h-[78px] items-center justify-between border-b border-slate-800 bg-[#0b1120]/90 px-5 backdrop-blur-xl md:px-8">
+        <header
+          className={`sticky top-0 z-20 flex h-[78px] items-center justify-between border-b px-5 backdrop-blur-xl md:px-8 ${
+            theme === "light"
+              ? "border-slate-200 bg-white/90"
+              : "border-slate-800 bg-[#0b1120]/90"
+          }`}
+        >
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="text-slate-300 lg:hidden"
+              className={`lg:hidden ${
+                theme === "light"
+                  ? "text-slate-700"
+                  : "text-slate-300"
+              }`}
             >
               <Menu size={22} />
             </button>
@@ -431,29 +532,172 @@ function App() {
                 RetinaAI / Workspace
               </p>
 
-              <p className="mt-1 text-sm font-semibold text-white">
+              <p
+                className={`mt-1 text-sm font-semibold ${
+                  theme === "light"
+                    ? "text-slate-900"
+                    : "text-white"
+                }`}
+              >
                 {active}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-xl border border-slate-800 bg-[#111c2e] px-3 py-2 sm:flex">
-              <Search size={15} className="text-slate-500" />
-              <span className="text-xs text-slate-500">
-                Research workspace
-              </span>
+
+            {/* FUNCTIONAL SEARCH BAR */}
+            <div className="relative hidden sm:block">
+              <div
+                className={`flex w-64 items-center gap-2 rounded-xl border px-3 py-2 ${
+                  theme === "light"
+                    ? "border-slate-200 bg-slate-50"
+                    : "border-slate-800 bg-[#111c2e]"
+                }`}
+              >
+                <Search
+                  size={16}
+                  className="shrink-0 text-slate-500"
+                />
+
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onFocus={() => setSearchOpen(true)}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder="Search workspace..."
+                  aria-label="Search workspace pages"
+                  className={`w-full bg-transparent text-xs outline-none ${
+                    theme === "light"
+                      ? "text-slate-900 placeholder:text-slate-400"
+                      : "text-white placeholder:text-slate-500"
+                  }`}
+                />
+
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchOpen(true);
+                    }}
+                    className="shrink-0 text-slate-500 hover:text-teal-400"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              {/* SEARCH RESULTS DROPDOWN */}
+              {searchOpen && searchQuery.trim() && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close search results"
+                    onClick={() => setSearchOpen(false)}
+                    className="fixed inset-0 z-30 cursor-default"
+                  />
+
+                  <div
+                    className={`absolute right-0 top-12 z-40 w-80 overflow-hidden rounded-xl border shadow-2xl ${
+                      theme === "light"
+                        ? "border-slate-200 bg-white"
+                        : "border-slate-700 bg-[#111c2e]"
+                    }`}
+                  >
+                    <p className="px-4 py-3 text-[10px] font-semibold tracking-widest text-slate-500">
+                      SEARCH RESULTS
+                    </p>
+
+                    {filteredSearchItems.length > 0 ? (
+                      filteredSearchItems.map((item) => {
+                        const Icon =
+                          navigation.find(
+                            (nav) => nav.name === item.name
+                          )?.icon || Search;
+
+                        return (
+                          <button
+                            key={item.name}
+                            type="button"
+                            onClick={() =>
+                              handleSearchSelect(item.name)
+                            }
+                            className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
+                              theme === "light"
+                                ? "hover:bg-slate-100"
+                                : "hover:bg-slate-800"
+                            }`}
+                          >
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-400/10 text-teal-500">
+                              <Icon size={17} />
+                            </div>
+
+                            <div className="min-w-0">
+                              <p
+                                className={`text-sm font-medium ${
+                                  theme === "light"
+                                    ? "text-slate-800"
+                                    : "text-slate-200"
+                                }`}
+                              >
+                                {item.name}
+                              </p>
+
+                              <p className="mt-0.5 text-xs text-slate-500">
+                                {item.description}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <p className="px-4 pb-4 text-sm text-slate-500">
+                        No matching pages found.
+                      </p>
+                    )}
+
+                    <div
+                      className={`border-t px-4 py-2 text-[10px] text-slate-500 ${
+                        theme === "light"
+                          ? "border-slate-200"
+                          : "border-slate-800"
+                      }`}
+                    >
+                      Press Enter to open the first result · Esc to close
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
+            {/* THEME TOGGLE */}
             <button
-              title="Appearance"
-              className="rounded-xl border border-slate-800 p-2.5 text-slate-400 hover:text-white"
+              type="button"
+              title="Toggle appearance"
+              aria-label="Toggle light and dark theme"
+              onClick={toggleTheme}
+              className={`rounded-xl border p-2.5 transition ${
+                theme === "light"
+                  ? "border-slate-200 text-slate-600 hover:text-teal-600"
+                  : "border-slate-800 text-slate-400 hover:text-teal-400"
+              }`}
             >
-              <Moon size={17} />
+              {theme === "dark" ? (
+                <Sun size={17} />
+              ) : (
+                <Moon size={17} />
+              )}
             </button>
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-teal-400/30 bg-teal-400/10 text-sm font-bold text-teal-300">
-              R
+            {/* PROFILE AVATAR */}
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-teal-400/30 bg-teal-400/10 text-sm font-bold text-teal-500">
+              {profile.name.charAt(0).toUpperCase()}
             </div>
           </div>
         </header>
@@ -470,10 +714,179 @@ function App() {
         </motion.div>
 
         {/* FOOTER */}
-        <footer className="border-t border-slate-800 px-6 py-5 text-center text-xs text-slate-600">
+        <footer
+          className={`border-t px-6 py-5 text-center text-xs ${
+            theme === "light"
+              ? "border-slate-200 text-slate-500"
+              : "border-slate-800 text-slate-600"
+          }`}
+        >
           RetinaAI · Diabetic Retinopathy Report Generation · Research Prototype
         </footer>
       </main>
+
+      {/* EDIT PROFILE MODAL */}
+      {editProfileOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+          <div
+            className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl ${
+              theme === "light"
+                ? "border-slate-200 bg-white"
+                : "border-slate-700 bg-[#111c2e]"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2
+                  className={`text-xl font-bold ${
+                    theme === "light"
+                      ? "text-slate-900"
+                      : "text-white"
+                  }`}
+                >
+                  Edit Profile
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Update your workspace details
+                </p>
+              </div>
+
+              <button
+                onClick={() => setEditProfileOpen(false)}
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-500/10"
+                aria-label="Close edit profile"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={saveProfile} className="mt-6 space-y-5">
+              <div>
+                <label
+                  className={`mb-2 block text-sm font-medium ${
+                    theme === "light"
+                      ? "text-slate-700"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Full name
+                </label>
+
+                <div
+                  className={`flex items-center gap-3 rounded-xl border px-3 ${
+                    theme === "light"
+                      ? "border-slate-200 bg-slate-50"
+                      : "border-slate-700 bg-[#0b1627]"
+                  }`}
+                >
+                  <UserCircle size={18} className="text-slate-500" />
+
+                  <input
+                    type="text"
+                    value={draftProfile.name}
+                    onChange={(e) =>
+                      setDraftProfile({
+                        ...draftProfile,
+                        name: e.target.value,
+                      })
+                    }
+                    placeholder="Enter your name"
+                    className={`w-full bg-transparent py-3 text-sm outline-none ${
+                      theme === "light"
+                        ? "text-slate-900"
+                        : "text-white"
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  className={`mb-2 block text-sm font-medium ${
+                    theme === "light"
+                      ? "text-slate-700"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Email address
+                </label>
+
+                <div
+                  className={`flex items-center gap-3 rounded-xl border px-3 ${
+                    theme === "light"
+                      ? "border-slate-200 bg-slate-50"
+                      : "border-slate-700 bg-[#0b1627]"
+                  }`}
+                >
+                  <Mail size={18} className="text-slate-500" />
+
+                  <input
+                    type="email"
+                    value={draftProfile.email}
+                    onChange={(e) =>
+                      setDraftProfile({
+                        ...draftProfile,
+                        email: e.target.value,
+                      })
+                    }
+                    placeholder="Enter your email"
+                    className={`w-full bg-transparent py-3 text-sm outline-none ${
+                      theme === "light"
+                        ? "text-slate-900"
+                        : "text-white"
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div
+                className={`rounded-xl p-3 ${
+                  theme === "light"
+                    ? "bg-slate-100"
+                    : "bg-slate-800/50"
+                }`}
+              >
+                <p className="text-xs text-slate-500">
+                  Account type
+                </p>
+
+                <p
+                  className={`mt-1 text-sm font-medium ${
+                    theme === "light"
+                      ? "text-slate-800"
+                      : "text-slate-200"
+                  }`}
+                >
+                  Researcher
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditProfileOpen(false)}
+                  className={`flex-1 rounded-xl border py-3 text-sm font-medium ${
+                    theme === "light"
+                      ? "border-slate-200 text-slate-600 hover:bg-slate-100"
+                      : "border-slate-700 text-slate-300 hover:bg-slate-800"
+                  }`}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-400 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-300"
+                >
+                  <Save size={16} />
+                  Save changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

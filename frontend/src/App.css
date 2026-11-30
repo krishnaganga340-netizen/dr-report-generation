@@ -182,3 +182,108 @@
     border-right-color: var(--border);
   }
 }
+
+
+/* =====================================
+   RETINAAI GLOBAL LIGHT THEME
+===================================== */
+
+.retina-light {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  min-height: 100vh;
+}
+
+/* All dark custom hexadecimal backgrounds */
+.retina-light [class*="bg-[#"] {
+  background-color: #ffffff !important;
+}
+
+/* Dark Tailwind background colors */
+.retina-light [class*="bg-slate-950"],
+.retina-light [class*="bg-slate-900"],
+.retina-light [class*="bg-slate-800"],
+.retina-light [class*="bg-slate-700"],
+.retina-light [class*="bg-gray-950"],
+.retina-light [class*="bg-gray-900"],
+.retina-light [class*="bg-gray-800"],
+.retina-light [class*="bg-gray-700"] {
+  background-color: #ffffff !important;
+}
+
+/* Light gray surfaces */
+.retina-light [class*="bg-slate-600"],
+.retina-light [class*="bg-gray-600"] {
+  background-color: #e2e8f0 !important;
+}
+
+/* Text colors */
+.retina-light [class~="text-white"],
+.retina-light [class~="text-slate-100"],
+.retina-light [class~="text-slate-200"],
+.retina-light [class~="text-slate-300"] {
+  color: #0f172a !important;
+}
+
+.retina-light [class~="text-slate-400"],
+.retina-light [class~="text-slate-500"],
+.retina-light [class~="text-slate-600"],
+.retina-light [class~="text-gray-400"],
+.retina-light [class~="text-gray-500"] {
+  color: #475569 !important;
+}
+
+/* Borders */
+.retina-light [class*="border-slate-800"],
+.retina-light [class*="border-slate-700"],
+.retina-light [class*="border-slate-600"],
+.retina-light [class*="border-gray-800"],
+.retina-light [class*="border-gray-700"] {
+  border-color: #cbd5e1 !important;
+}
+
+/* Form fields */
+.retina-light input,
+.retina-light select,
+.retina-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.retina-light input::placeholder,
+.retina-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Dropdown options */
+.retina-light option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Tables */
+.retina-light table {
+  color: #0f172a !important;
+}
+
+.retina-light th,
+.retina-light td {
+  border-color: #cbd5e1 !important;
+}
+
+/* Keep teal accent colors */
+.retina-light [class*="text-teal-"] {
+  color: inherit;
+}
+
+.retina-light [class*="bg-teal-"] {
+  /* Preserve teal buttons and accent backgrounds */
+}
+
+/* Smooth theme transition */
+.retina-light,
+.retina-light * {
+  transition-property: background-color, color, border-color;
+  transition-duration: 180ms;
+}
